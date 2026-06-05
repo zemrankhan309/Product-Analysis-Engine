@@ -1,12 +1,15 @@
 import os
 from dotenv import load_dotenv
-from crewai import Agent
+from crewai import Agent, LLM
 
-# Load API tokens cleanly from your root .env file
+# Load API tokens cleanly
 load_dotenv()
 
-# Updated format to ensure compatibility with modern CrewAI providers
-groq_llm = "groq/llama-3.1-8b-instant"
+# We initialize an explicit LLM object to turn off the unsupported caching flag
+groq_llm = LLM(
+    model="groq/llama-3.1-8b-instant",
+    cache_prompt=False  # <-- THIS FIXES THE 'cache_breakpoint' ERROR
+)
 
 class ProductAnalysisAgents:
     def market_research_analyst(self, product_name):
