@@ -1,20 +1,15 @@
-# Environment variables
-.env
-
-# Python cache
-__pycache__/
-*.pyc
-
 # Virtual environment
 .venv/
-.venv1/
+venv/
+ENV/
 
-# Logs
-logs/
+# Secrets and environment configurations
+.env
 
-# PyCharm / IntelliJ
-.idea/
+# Python build and cache artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
 
-# OS files
-.DS_Store
-Thumbs.db
+# Streamlit operational configurations
+.streamlit/

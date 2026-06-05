@@ -1,90 +1,40 @@
 import os
+from dotenv import load_dotenv
 from crewai import Agent
-from langchain_groq import ChatGroq
-from crewai_tools import SerperDevTool
 
-search_tool = SerperDevTool()
+# Load API tokens cleanly from your root .env file
+load_dotenv()
 
-class ProductAnalysisAgents():
-    def __init__(self):
-        self.llm = ChatGroq(
-            api_key=os.getenv("GEMINI_API_KEY"),
-            model="gemini/gemini-2.5-flash",
-        )
+# Updated format to ensure compatibility with modern CrewAI providers
+groq_llm = "groq/llama-3.1-8b-instant"
 
+class ProductAnalysisAgents:
     def market_research_analyst(self, product_name):
         return Agent(
             role="Market Research Analyst",
-            goal=f"""Analyze the market demand for {product_name} and suggest marketing strategies""",
-            backstory="""
-                Expert at understanding market demand, target audience, 
-                        and competition for products like {product_name}. 
-                        Skilled in developing marketing strategies 
-                        to reach a wide audience.
-                """,
+            goal=f"Analyze regional market developments, competition, and customer demographics for: {product_name}.",
+            backstory=f"An expert analyst specializing in hyper-local business opportunities, identifying market gaps for {product_name}.",
+            llm=groq_llm,
             verbose=True,
-            llm=self.llm,
-            tools=[search_tool],
-            max_iter=2,
+            allow_delegation=False
         )
 
-    def technology_expert(self,product_name):
+    def technology_expert(self, product_name):
         return Agent(
             role="Technology Expert",
-            goal=f"""
-                Assess technological feasibilities and requirements for producing high-quality {product_name}
-                """,
-            backstory="""
-                Visionary in current and emerging technological trends, 
-                        especially in products like {product_name}. 
-                        Identifies which technologies are best suited 
-                        for different business models.
-                """,
+            goal=f"Assess technological requirements, framework feasibilities, and infrastructure needs for: {product_name}.",
+            backstory=f"A veteran systems architect and hardware specialist who breaks down technical barriers to scale implementations of {product_name}.",
+            llm=groq_llm,
             verbose=True,
-            llm=self.llm,
-            tools=[search_tool],
-            max_iter=2,
+            allow_delegation=False
         )
 
-    def business_consultant(self,product_name):
+    def business_consultant(self, product_name):
         return Agent(
-            role="Business Development Consultant",
-            goal=f"""
-                Evaluate the business model for {product_name}, 
-                   focusing on scalability and revenue streams
-                """,
-            backstory="""
-Seasoned in shaping business strategies for products like {product_name}. 
-                        Understands scalability and potential 
-                        revenue streams to ensure long-term sustainability
-                """,
+            role="Business Consultant",
+            goal=f"Develop execution frameworks, financial protections, and go-to-market strategies for: {product_name}.",
+            backstory=f"A seasoned corporate strategist and consultant with a track record of transforming technical reports into highly profitable companies.",
+            llm=groq_llm,
             verbose=True,
-            llm=self.llm,
-            max_iter=2,
+            allow_delegation=False
         )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

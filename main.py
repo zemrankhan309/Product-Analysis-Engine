@@ -1,14 +1,12 @@
 import streamlit as st
 import time
 from crewai import Crew
-from langchain_groq import ChatGroq
 from backend.agents import ProductAnalysisAgents
 from backend.tasks import Productanalysistask
 from dotenv import load_dotenv
 
-# Setup environment
+# Setup environment variables
 load_dotenv()
-
 
 def analyze_product(product_name):
     # 1. Create agents
@@ -51,46 +49,36 @@ def analyze_product(product_name):
         max_rpm=29
     )
 
-    # Kick off the crew
+    # Kick off the crew orchestration
     results = crew.kickoff()
     return results
 
-
-def extract_report_content(result):
-    """Extract the actual report content from various result formats."""
-    if isinstance(result, tuple):
-        report_type, content = result
-        if report_type == 'raw' and content:
-            return content
-    elif isinstance(result, dict) and result.get('raw'):
-        return result['raw']
-    elif hasattr(result, 'raw') and result.raw:
-        return result.raw
-    return None
-
-
 def display_results(results):
-    """Display the reports in a clean, formatted way."""
-    for i, result in enumerate(results, 1):
-        content = extract_report_content(result)
+    """Safely extracts and displays modern CrewAI outputs."""
+    # Handle modern CrewOutput object or extract string fallback
+    if hasattr(results, 'raw'):
+        final_text = results.raw
+    elif isinstance(results, dict):
+        final_text = results.get('raw', str(results))
+    else:
+        final_text = str(results)
 
-        if content:
-            # Create an expander for each report
-            with st.expander(f"Report {i}", expanded=True):
-                # Split the report into sections based on headers
-                sections = content.split('\n\n')
-
-                for section in sections:
-                    if section.strip():
-                        # Check if it's a header (starts with common header indicators)
-                        if section.strip().startswith(('Executive Summary', 'Market Analysis', 'Customer Profile',
-                                                       'Revenue Streams', 'Scalability', 'Business Plan', 'Goals',
-                                                       'Timeline')):
-                            st.markdown(f"### {section.strip()}")
-                            st.markdown("---")
-                        else:
-                            st.markdown(section)
-
+    if final_text.strip():
+        with st.expander("Complete Strategic Product Analysis", expanded=True):
+            # Split sections cleanly based on newline blocks
+            sections = final_text.split('\n\n')
+            for section in sections:
+                if section.strip():
+                    # Format standard layout headers clearly
+                    if section.strip().startswith(('Executive Summary', 'Market Analysis', 'Customer Profile',
+                                                   'Revenue Streams', 'Scalability', 'Business Plan', 'Goals',
+                                                   'Timeline', '###', '##')):
+                        st.markdown(f"{section.strip()}")
+                        st.markdown("---")
+                    else:
+                        st.markdown(section)
+    else:
+        st.warning("Analysis completed, but no written text content was returned by the models.")
 
 def main():
     st.title("Product Analysis Dashboard")
@@ -127,25 +115,23 @@ def main():
         if not product_name:
             st.error("Please enter a product name before starting the analysis.")
         else:
-            # Create a placeholder for the loading message
             loading_placeholder = st.empty()
             loading_placeholder.info(f"Starting analysis for '{product_name}'... Please wait.")
 
             try:
-                with st.spinner("Analyzing product... This may take a few moments."):
+                with st.spinner("Your AI Agents are actively collaborating... This will take a moment."):
                     results = analyze_product(product_name)
 
-                # Clear the loading message
+                # Clear loading messaging
                 loading_placeholder.empty()
 
-                # Display the reports
+                # Display finalized details
                 st.subheader("Analysis Results")
                 display_results(results)
 
             except Exception as e:
-                loading_placeholder.empty()  # Clear loading message if error occurs
-                st.error(f"An error occurred: {str(e)}")
-
+                loading_placeholder.empty()
+                st.error(f"An error occurred during execution: {str(e)}")
 
 if __name__ == "__main__":
     main()
